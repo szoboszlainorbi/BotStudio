@@ -20,7 +20,7 @@ function buildJsxSnippet(config: BotConfig, paused: boolean): string {
   if (paused) props.push('paused');
 
   const propsStr = props.join(' ');
-  return `import { BotAvatar } from './components/BotAvatar';\n\n<BotAvatar ${propsStr} />`;
+  return `import { BotAvatar } from 'bot-studio';\n\n<BotAvatar ${propsStr} />`;
 }
 
 function buildPromptSnippet(config: BotConfig): string {

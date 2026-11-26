@@ -1,0 +1,16 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "declaration": true,
+    "emitDeclarationOnly": true,
+    "outDir": "./dist-lib",
+    "rootDir": "./src"
+  },
+  "include": [
+    "src/lib.ts",
+    "src/components/BotAvatar.tsx",
+    "src/engine/**/*.ts",
+    "src/types/**/*.ts"
+  ]
+}

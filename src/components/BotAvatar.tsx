@@ -1,11 +1,13 @@
-import { useEffect, useImperativeHandle, useRef, forwardRef } from 'react';
-import type { BotConfig } from '../types/bot';
+import { useEffect, useImperativeHandle, useMemo, useRef, forwardRef } from 'react';
+import { DEFAULT_BOT_CONFIG, type BotConfig } from '../types/bot';
 import { renderBotFrame } from '../engine/botRenderer';
 
-export interface BotAvatarProps {
-  config: BotConfig;
-  size?: number;
+export interface BotAvatarProps extends Partial<BotConfig> {
+  /** Optional config object; individual props override fields in config. */
+  config?: Partial<BotConfig>;
+  /** Pause animation loop while keeping current frame rendered. */
   paused?: boolean;
+  /** Enable viewport pointer eye-tracking and click-to-bounce. */
   interactive?: boolean;
   className?: string;
   ariaLabel?: string;
@@ -17,12 +19,73 @@ export interface BotAvatarHandle {
 
 export const BotAvatar = forwardRef<BotAvatarHandle, BotAvatarProps>(
   function BotAvatar(
-    { config, size, paused = false, interactive = true, className = '', ariaLabel },
+    {
+      config,
+      type,
+      state,
+      size,
+      shading,
+      color,
+      ink,
+      furLength,
+      brightness,
+      saturation,
+      shadow,
+      backLight,
+      sheen,
+      depth,
+      edgeFuzz,
+      speed,
+      paused = false,
+      interactive = true,
+      className = '',
+      ariaLabel,
+    },
     ref
   ) {
+    const resolvedConfig = useMemo<BotConfig>(
+      () => ({
+        ...DEFAULT_BOT_CONFIG,
+        ...config,
+        ...(type !== undefined && { type }),
+        ...(state !== undefined && { state }),
+        ...(size !== undefined && { size }),
+        ...(shading !== undefined && { shading }),
+        ...(color !== undefined && { color }),
+        ...(ink !== undefined && { ink }),
+        ...(furLength !== undefined && { furLength }),
+        ...(brightness !== undefined && { brightness }),
+        ...(saturation !== undefined && { saturation }),
+        ...(shadow !== undefined && { shadow }),
+        ...(backLight !== undefined && { backLight }),
+        ...(sheen !== undefined && { sheen }),
+        ...(depth !== undefined && { depth }),
+        ...(edgeFuzz !== undefined && { edgeFuzz }),
+        ...(speed !== undefined && { speed }),
+      }),
+      [
+        config,
+        type,
+        state,
+        size,
+        shading,
+        color,
+        ink,
+        furLength,
+        brightness,
+        saturation,
+        shadow,
+        backLight,
+        sheen,
+        depth,
+        edgeFuzz,
+        speed,
+      ]
+    );
+
     const canvasRef = useRef<HTMLCanvasElement | null>(null);
-    const configRef = useRef(config);
-    configRef.current = config;
+    const configRef = useRef(resolvedConfig);
+    configRef.current = resolvedConfig;
 
     const pausedRef = useRef(paused);
     pausedRef.current = paused;
@@ -35,7 +98,7 @@ export const BotAvatar = forwardRef<BotAvatarHandle, BotAvatarProps>(
       bounceImpulse: 0,
     });
 
-    const displaySize = size ?? config.size;
+    const displaySize = resolvedConfig.size;
 
     useImperativeHandle(ref, () => ({
       exportPng: () => {
@@ -126,9 +189,16 @@ export const BotAvatar = forwardRef<BotAvatarHandle, BotAvatarProps>(
       <canvas
         ref={canvasRef}
         role="img"
-        aria-label={ariaLabel ?? `${config.type} bot avatar in ${config.state} state`}
+        aria-label={
+          ariaLabel ?? `${resolvedConfig.type} bot avatar in ${resolvedConfig.state} state`
+        }
         className={`bot-avatar-canvas ${interactive ? 'is-interactive' : ''} ${className}`}
-        style={{ width: displaySize, height: displaySize }}
+        style={{
+          width: displaySize,
+          height: displaySize,
+          display: 'block',
+          cursor: interactive ? 'pointer' : undefined,
+        }}
         onClick={handleClick}
       />
     );
