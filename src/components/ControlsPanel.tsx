@@ -102,7 +102,7 @@ export function ControlsPanel({
       <section className="control-group">
         <div className="control-header-row">
           <h3 className="control-title">Type</h3>
-          <span className="control-badge">18 shapes</span>
+          <span className="control-badge">{BOT_TYPES.length} shapes</span>
         </div>
         <div className="pill-grid" role="radiogroup" aria-label="Bot shape">
           {BOT_TYPES.map((item) => {

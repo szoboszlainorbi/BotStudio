@@ -58,7 +58,8 @@ function fillShadedBody(
   ctx: CanvasRenderingContext2D,
   config: BotConfig,
   r: number,
-  palette: ReturnType<typeof computePalette>
+  palette: ReturnType<typeof computePalette>,
+  time: number
 ) {
   if (config.shading === 'flat') {
     ctx.fillStyle = palette.mid;
@@ -67,25 +68,50 @@ function fillShadedBody(
   }
 
   if (config.shading === 'crisp') {
-    // Base mid fill + crisp cel-shaded highlight & shadow clipped inside
-    ctx.fillStyle = palette.mid;
+    // True silhouette-following cel-shading:
+    // 1. Base shadow fill, then shifted mid-tone fill clipped to silhouette for a razor-sharp bottom-right shadow band
+    ctx.fillStyle = palette.deep;
     ctx.fill();
 
     ctx.save();
     ctx.clip();
-    // Bottom-right shadow crescent
-    ctx.fillStyle = palette.deep;
-    ctx.globalAlpha = 0.45 * (config.shadow / 100);
-    ctx.beginPath();
-    ctx.arc(r * 0.28, r * 0.34, r * 1.15, 0, Math.PI * 2);
-    ctx.fill();
 
-    // Top-left cel highlight
-    ctx.fillStyle = palette.highlight;
-    ctx.globalAlpha = 0.42;
-    ctx.beginPath();
-    ctx.ellipse(-r * 0.34, -r * 0.38, r * 0.52, r * 0.3, -0.5, 0, Math.PI * 2);
+    const shift = r * (0.09 + (config.depth / 100) * 0.08);
+    ctx.save();
+    ctx.translate(-shift, -shift * 1.1);
+    traceBotBody(ctx, config.type, r, time);
+    ctx.fillStyle = palette.mid;
     ctx.fill();
+    ctx.restore();
+
+    // 2. Crisp top-left rim light clipped to the lit top-left half-plane
+    if (config.backLight > 0) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(-r * 1.5, r * 1.1);
+      ctx.lineTo(r * 1.1, -r * 1.5);
+      ctx.lineTo(-r * 1.5, -r * 1.5);
+      ctx.closePath();
+      ctx.clip();
+
+      ctx.translate(r * 0.045, r * 0.05);
+      traceBotBody(ctx, config.type, r, time);
+      ctx.strokeStyle = palette.rim;
+      ctx.lineWidth = Math.max(2, r * 0.055);
+      ctx.globalAlpha = Math.min(0.65, (config.backLight / 100) * 0.48);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // 3. Subtle crisp specular pill if sheen > 0
+    if (config.sheen > 5) {
+      ctx.fillStyle = palette.highlight;
+      ctx.globalAlpha = Math.min(0.55, (config.sheen / 100) * 0.55);
+      ctx.beginPath();
+      ctx.ellipse(-r * 0.32, -r * 0.42, r * 0.18, r * 0.075, -0.58, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
     ctx.restore();
     return;
   }
@@ -163,7 +189,8 @@ function drawEyes(
   frame: RenderFrameState
 ) {
   const { time, pointerX, pointerY, pointerActive } = frame;
-  const eyeSpacing = r * 0.28;
+  const eyeCenterX = config.type === 'moon' ? -r * 0.34 : 0;
+  const eyeSpacing = config.type === 'moon' ? r * 0.18 : r * 0.28;
   const baseEyeY = config.type === 'drop' ? r * 0.14 : -r * 0.03;
 
   // Natural glancing when pointer isn't hovering
@@ -190,7 +217,7 @@ function drawEyes(
   ctx.lineJoin = 'round';
 
   for (const side of [-1, 1]) {
-    const ex = side * eyeSpacing + lookX;
+    const ex = eyeCenterX + side * eyeSpacing + lookX;
     const ey = baseEyeY + lookY;
 
     if (config.state === 'sleeping') {
@@ -331,7 +358,7 @@ export function renderBotFrame(
 
   // 5. Shaded body
   traceBotBody(ctx, config.type, r, t);
-  fillShadedBody(ctx, config, r, palette);
+  fillShadedBody(ctx, config, r, palette, t);
 
   // 6. Living face (eyes)
   drawEyes(ctx, config, r, frame);

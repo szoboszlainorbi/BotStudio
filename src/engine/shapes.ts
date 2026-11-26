@@ -106,16 +106,31 @@ export function traceBotBody(
       break;
     }
     case 'mech': {
-      // Rounded rectangular head with side ear-pods
-      const w = r * 0.92;
-      const h = r * 0.78;
-      const rad = r * 0.36;
+      // Single continuous rounded head + side ear pods (no internal seams)
+      const w = r * 0.88;
+      const h = r * 0.74;
+      const c = r * 0.3;
+      const podW = r * 0.16;
+      const podY = r * 0.24;
       ctx.beginPath();
-      ctx.roundRect(-w, -h * 0.85, w * 2, h * 1.75, rad);
-      // Left ear pod
-      ctx.roundRect(-w - r * 0.16, -r * 0.24, r * 0.26, r * 0.5, r * 0.12);
-      // Right ear pod
-      ctx.roundRect(w - r * 0.1, -r * 0.24, r * 0.26, r * 0.5, r * 0.12);
+      ctx.moveTo(-w + c, -h);
+      ctx.lineTo(w - c, -h);
+      ctx.quadraticCurveTo(w, -h, w, -h + c);
+      ctx.lineTo(w, -podY);
+      ctx.quadraticCurveTo(w + podW, -podY, w + podW, -podY + r * 0.12);
+      ctx.lineTo(w + podW, podY - r * 0.12);
+      ctx.quadraticCurveTo(w + podW, podY, w, podY);
+      ctx.lineTo(w, h - c);
+      ctx.quadraticCurveTo(w, h, w - c, h);
+      ctx.lineTo(-w + c, h);
+      ctx.quadraticCurveTo(-w, h, -w, h - c);
+      ctx.lineTo(-w, podY);
+      ctx.quadraticCurveTo(-w - podW, podY, -w - podW, podY - r * 0.12);
+      ctx.lineTo(-w - podW, -podY + r * 0.12);
+      ctx.quadraticCurveTo(-w - podW, -podY, -w, -podY);
+      ctx.lineTo(-w, -h + c);
+      ctx.quadraticCurveTo(-w, -h, -w + c, -h);
+      ctx.closePath();
       break;
     }
     case 'circle': {
@@ -166,10 +181,9 @@ export function traceBotBody(
     }
     case 'drop': {
       ctx.beginPath();
-      ctx.moveTo(0, -r * 1.08);
-      ctx.bezierCurveTo(r * 0.65, -r * 0.35, r * 0.98, r * 0.12, r * 0.92, r * 0.42);
-      ctx.arc(0, r * 0.24, r * 0.92, 0.2, Math.PI - 0.2, false);
-      ctx.bezierCurveTo(-r * 0.98, r * 0.12, -r * 0.65, -r * 0.35, 0, -r * 1.08);
+      ctx.moveTo(0, -r * 1.02);
+      ctx.bezierCurveTo(r * 1.18, r * 0.05, r * 1.05, r * 0.96, 0, r * 0.96);
+      ctx.bezierCurveTo(-r * 1.05, r * 0.96, -r * 1.18, r * 0.05, 0, -r * 1.02);
       ctx.closePath();
       break;
     }
@@ -207,11 +221,13 @@ export function traceBotBody(
       break;
     }
     case 'cloud': {
+      // Single continuous fluffy cloud contour
       ctx.beginPath();
-      ctx.arc(-r * 0.45, r * 0.18, r * 0.56, Math.PI * 0.5, Math.PI * 1.55);
-      ctx.arc(-r * 0.16, -r * 0.32, r * 0.52, Math.PI * 1.05, Math.PI * 1.9);
-      ctx.arc(r * 0.32, -r * 0.2, r * 0.48, Math.PI * 1.35, Math.PI * 0.15);
-      ctx.arc(r * 0.48, r * 0.22, r * 0.52, -Math.PI * 0.35, Math.PI * 0.5);
+      ctx.moveTo(-r * 0.62, r * 0.58);
+      ctx.bezierCurveTo(-r * 1.12, r * 0.58, -r * 1.14, -r * 0.16, -r * 0.64, -r * 0.24);
+      ctx.bezierCurveTo(-r * 0.68, -r * 0.86, r * 0.04, -r * 0.96, r * 0.22, -r * 0.48);
+      ctx.bezierCurveTo(r * 0.66, -r * 0.66, r * 1.04, -r * 0.16, r * 0.82, r * 0.14);
+      ctx.bezierCurveTo(r * 1.06, r * 0.32, r * 0.92, r * 0.58, r * 0.58, r * 0.58);
       ctx.closePath();
       break;
     }
@@ -233,6 +249,233 @@ export function traceBotBody(
       ctx.bezierCurveTo(r * 1.05, r * 0.78, r * 0.45, r * 0.78, 0, r * 0.76);
       ctx.bezierCurveTo(-r * 0.5, r * 0.78, -r * 1.04, r * 0.78, -r * 1.08, r * 0.35);
       ctx.closePath();
+      break;
+    }
+    case 'fox': {
+      ctx.beginPath();
+      ctx.moveTo(-r * 0.82, -r * 0.22);
+      ctx.quadraticCurveTo(-r * 0.94, -r * 0.98, -r * 0.72, -r * 0.98);
+      ctx.quadraticCurveTo(-r * 0.4, -r * 0.96, -r * 0.22, -r * 0.7);
+      ctx.quadraticCurveTo(0, -r * 0.75, r * 0.22, -r * 0.7);
+      ctx.quadraticCurveTo(r * 0.4, -r * 0.96, r * 0.72, -r * 0.98);
+      ctx.quadraticCurveTo(r * 0.94, -r * 0.98, r * 0.82, -r * 0.22);
+      // Cheek tufts -> pointed chin
+      ctx.quadraticCurveTo(r * 1.08, r * 0.14, r * 0.76, r * 0.42);
+      ctx.quadraticCurveTo(r * 0.38, r * 0.84, 0, r * 0.88);
+      ctx.quadraticCurveTo(-r * 0.38, r * 0.84, -r * 0.76, r * 0.42);
+      ctx.quadraticCurveTo(-r * 1.08, r * 0.14, -r * 0.82, -r * 0.22);
+      ctx.closePath();
+      break;
+    }
+    case 'bear': {
+      // Single continuous bear head + round ears contour
+      ctx.beginPath();
+      ctx.moveTo(-r * 0.34, -r * 0.68);
+      ctx.quadraticCurveTo(0, -r * 0.78, r * 0.34, -r * 0.68);
+      // Right ear
+      ctx.bezierCurveTo(r * 0.52, -r * 1.04, r * 1.04, -r * 0.74, r * 0.82, -r * 0.32);
+      // Right cheek -> chin -> left cheek
+      ctx.bezierCurveTo(r * 0.98, r * 0.22, r * 0.66, r * 0.88, 0, r * 0.88);
+      ctx.bezierCurveTo(-r * 0.66, r * 0.88, -r * 0.98, r * 0.22, -r * 0.82, -r * 0.32);
+      // Left ear
+      ctx.bezierCurveTo(-r * 1.04, -r * 0.74, -r * 0.52, -r * 1.04, -r * 0.34, -r * 0.68);
+      ctx.closePath();
+      break;
+    }
+    case 'bunny': {
+      // Single continuous bunny head + tall ears contour
+      ctx.beginPath();
+      ctx.moveTo(-r * 0.14, -r * 0.42);
+      ctx.quadraticCurveTo(0, -r * 0.46, r * 0.14, -r * 0.42);
+      // Right ear
+      ctx.bezierCurveTo(r * 0.26, -r * 1.24, r * 0.72, -r * 1.18, r * 0.58, -r * 0.24);
+      // Right cheek -> chin -> left cheek
+      ctx.bezierCurveTo(r * 0.98, r * 0.08, r * 0.86, r * 0.9, 0, r * 0.9);
+      ctx.bezierCurveTo(-r * 0.86, r * 0.9, -r * 0.98, r * 0.08, -r * 0.58, -r * 0.24);
+      // Left ear
+      ctx.bezierCurveTo(-r * 0.72, -r * 1.18, -r * 0.26, -r * 1.24, -r * 0.14, -r * 0.42);
+      ctx.closePath();
+      break;
+    }
+    case 'octopus': {
+      // Smooth domed head with 4 evenly-spaced rounded tentacles (no center pinch)
+      ctx.beginPath();
+      ctx.arc(0, -r * 0.16, r * 0.84, Math.PI, 0, false);
+      ctx.lineTo(r * 0.84, r * 0.42);
+      // Tentacle 4 (far right)
+      ctx.bezierCurveTo(r * 0.94, r * 0.94, r * 0.56, r * 0.98, r * 0.46, r * 0.62);
+      ctx.quadraticCurveTo(r * 0.42, r * 0.52, r * 0.36, r * 0.62);
+      // Tentacle 3 (mid right)
+      ctx.bezierCurveTo(r * 0.28, r * 0.98, r * 0.08, r * 0.98, r * 0.02, r * 0.62);
+      ctx.quadraticCurveTo(0, r * 0.52, -r * 0.02, r * 0.62);
+      // Tentacle 2 (mid left)
+      ctx.bezierCurveTo(-r * 0.08, r * 0.98, -r * 0.28, r * 0.98, -r * 0.36, r * 0.62);
+      ctx.quadraticCurveTo(-r * 0.42, r * 0.52, -r * 0.46, r * 0.62);
+      // Tentacle 1 (far left)
+      ctx.bezierCurveTo(-r * 0.56, r * 0.98, -r * 0.94, r * 0.94, -r * 0.84, r * 0.42);
+      ctx.closePath();
+      break;
+    }
+    case 'diamond': {
+      const pts: Array<[number, number]> = [
+        [0, -r * 1.06],
+        [r * 1.02, 0],
+        [0, r * 1.06],
+        [-r * 1.02, 0],
+      ];
+      drawRoundedPolygon(ctx, pts, r * 0.28);
+      break;
+    }
+    case 'heart': {
+      ctx.beginPath();
+      ctx.moveTo(0, r * 0.92);
+      ctx.bezierCurveTo(-r * 1.15, r * 0.36, -r * 1.12, -r * 0.72, -r * 0.48, -r * 0.76);
+      ctx.bezierCurveTo(-r * 0.16, -r * 0.78, 0, -r * 0.48, 0, -r * 0.42);
+      ctx.bezierCurveTo(0, -r * 0.48, r * 0.16, -r * 0.78, r * 0.48, -r * 0.76);
+      ctx.bezierCurveTo(r * 1.12, -r * 0.72, r * 1.15, r * 0.36, 0, r * 0.92);
+      ctx.closePath();
+      break;
+    }
+    case 'owl': {
+      ctx.beginPath();
+      ctx.moveTo(-r * 0.78, -r * 0.36);
+      ctx.quadraticCurveTo(-r * 0.92, -r * 0.96, -r * 0.62, -r * 0.88);
+      ctx.quadraticCurveTo(-r * 0.3, -r * 0.72, 0, -r * 0.74);
+      ctx.quadraticCurveTo(r * 0.3, -r * 0.72, r * 0.62, -r * 0.88);
+      ctx.quadraticCurveTo(r * 0.92, -r * 0.96, r * 0.78, -r * 0.36);
+      ctx.bezierCurveTo(r * 1.04, r * 0.12, r * 0.88, r * 0.88, 0, r * 0.88);
+      ctx.bezierCurveTo(-r * 0.88, r * 0.88, -r * 1.04, r * 0.12, -r * 0.78, -r * 0.36);
+      ctx.closePath();
+      break;
+    }
+    case 'frog': {
+      // Single continuous wide frog head + two eye bumps
+      ctx.beginPath();
+      ctx.moveTo(-r * 0.18, -r * 0.46);
+      ctx.quadraticCurveTo(0, -r * 0.5, r * 0.18, -r * 0.46);
+      // Right eye bump
+      ctx.bezierCurveTo(r * 0.26, -r * 0.96, r * 0.86, -r * 0.88, r * 0.82, -r * 0.26);
+      // Wide cheek -> chin -> left cheek
+      ctx.bezierCurveTo(r * 1.12, r * 0.16, r * 0.84, r * 0.84, 0, r * 0.84);
+      ctx.bezierCurveTo(-r * 0.84, r * 0.84, -r * 1.12, r * 0.16, -r * 0.82, -r * 0.26);
+      // Left eye bump
+      ctx.bezierCurveTo(-r * 0.86, -r * 0.88, -r * 0.26, -r * 0.96, -r * 0.18, -r * 0.46);
+      ctx.closePath();
+      break;
+    }
+    case 'penguin': {
+      // Single continuous plump penguin body + side flippers
+      ctx.beginPath();
+      ctx.moveTo(0, -r * 0.92);
+      ctx.bezierCurveTo(r * 0.58, -r * 0.92, r * 0.8, -r * 0.48, r * 0.8, -r * 0.16);
+      // Right flipper
+      ctx.bezierCurveTo(r * 1.06, r * 0.08, r * 1.1, r * 0.48, r * 0.9, r * 0.54);
+      ctx.quadraticCurveTo(r * 0.78, r * 0.56, r * 0.72, r * 0.42);
+      // Bottom -> left flipper
+      ctx.bezierCurveTo(r * 0.6, r * 0.86, r * 0.28, r * 0.94, 0, r * 0.94);
+      ctx.bezierCurveTo(-r * 0.28, r * 0.94, -r * 0.6, r * 0.86, -r * 0.72, r * 0.42);
+      ctx.quadraticCurveTo(-r * 0.78, r * 0.56, -r * 0.9, r * 0.54);
+      ctx.bezierCurveTo(-r * 1.1, r * 0.48, -r * 1.06, r * 0.08, -r * 0.8, -r * 0.16);
+      ctx.bezierCurveTo(-r * 0.8, -r * 0.48, -r * 0.58, -r * 0.92, 0, -r * 0.92);
+      ctx.closePath();
+      break;
+    }
+    case 'chick': {
+      // Single continuous plump chick + top feather tuft
+      ctx.beginPath();
+      ctx.moveTo(-r * 0.18, -r * 0.74);
+      ctx.bezierCurveTo(-r * 0.26, -r * 1.08, -r * 0.02, -r * 1.08, 0, -r * 0.82);
+      ctx.bezierCurveTo(r * 0.08, -r * 1.06, r * 0.3, -r * 0.98, r * 0.18, -r * 0.74);
+      ctx.bezierCurveTo(r * 0.74, -r * 0.66, r * 0.94, -r * 0.18, r * 0.9, r * 0.18);
+      ctx.bezierCurveTo(r * 0.88, r * 0.72, r * 0.48, r * 0.94, 0, r * 0.94);
+      ctx.bezierCurveTo(-r * 0.48, r * 0.94, -r * 0.88, r * 0.72, -r * 0.9, r * 0.18);
+      ctx.bezierCurveTo(-r * 0.94, -r * 0.18, -r * 0.74, -r * 0.66, -r * 0.18, -r * 0.74);
+      ctx.closePath();
+      break;
+    }
+    case 'slime': {
+      ctx.beginPath();
+      ctx.moveTo(0, -r * 1.04);
+      ctx.bezierCurveTo(r * 0.22, -r * 0.65, r * 1.04, -r * 0.32, r * 1.02, r * 0.36);
+      ctx.bezierCurveTo(r * 1.0, r * 0.84, r * 0.48, r * 0.86, 0, r * 0.86);
+      ctx.bezierCurveTo(-r * 0.48, r * 0.86, -r * 1.0, r * 0.84, -r * 1.02, r * 0.36);
+      ctx.bezierCurveTo(-r * 1.04, -r * 0.32, -r * 0.22, -r * 0.65, 0, -r * 1.04);
+      ctx.closePath();
+      break;
+    }
+    case 'flame': {
+      ctx.beginPath();
+      ctx.moveTo(0, -r * 1.08);
+      ctx.bezierCurveTo(r * 0.42, -r * 0.68, r * 0.36, -r * 0.32, r * 0.64, -r * 0.48);
+      ctx.bezierCurveTo(r * 0.98, -r * 0.05, r * 0.96, r * 0.88, 0, r * 0.92);
+      ctx.bezierCurveTo(-r * 0.96, r * 0.88, -r * 1.02, -r * 0.15, -r * 0.54, -r * 0.46);
+      ctx.bezierCurveTo(-r * 0.28, -r * 0.62, -r * 0.24, -r * 0.82, 0, -r * 1.08);
+      ctx.closePath();
+      break;
+    }
+    case 'leaf': {
+      ctx.beginPath();
+      ctx.moveTo(0, -r * 1.06);
+      ctx.bezierCurveTo(r * 0.98, -r * 0.56, r * 1.06, r * 0.48, 0, r * 0.94);
+      ctx.bezierCurveTo(-r * 1.06, r * 0.48, -r * 0.98, -r * 0.56, 0, -r * 1.06);
+      ctx.closePath();
+      break;
+    }
+    case 'moon': {
+      ctx.beginPath();
+      ctx.arc(0, 0, r * 0.96, -Math.PI * 0.38, Math.PI * 0.38, true);
+      ctx.bezierCurveTo(r * 0.12, r * 0.55, r * 0.12, -r * 0.55, Math.cos(-Math.PI * 0.38) * r * 0.96, Math.sin(-Math.PI * 0.38) * r * 0.96);
+      ctx.closePath();
+      break;
+    }
+    case 'acorn': {
+      // Single continuous acorn (stem -> cap -> nut -> cap -> stem)
+      ctx.beginPath();
+      ctx.moveTo(-r * 0.1, -r * 0.94);
+      ctx.quadraticCurveTo(0, -r * 1.0, r * 0.1, -r * 0.94);
+      ctx.lineTo(r * 0.12, -r * 0.64);
+      ctx.bezierCurveTo(r * 0.78, -r * 0.62, r * 0.98, -r * 0.36, r * 0.94, -r * 0.14);
+      ctx.quadraticCurveTo(r * 0.92, -r * 0.02, r * 0.78, -r * 0.02);
+      ctx.bezierCurveTo(r * 0.8, r * 0.56, r * 0.44, r * 0.94, 0, r * 0.96);
+      ctx.bezierCurveTo(-r * 0.44, r * 0.94, -r * 0.8, r * 0.56, -r * 0.78, -r * 0.02);
+      ctx.quadraticCurveTo(-r * 0.92, -r * 0.02, -r * 0.94, -r * 0.14);
+      ctx.bezierCurveTo(-r * 0.98, -r * 0.36, -r * 0.78, -r * 0.62, -r * 0.12, -r * 0.64);
+      ctx.closePath();
+      break;
+    }
+    case 'mushroom': {
+      // Single continuous toadstool mushroom (domed cap -> stem -> cap)
+      ctx.beginPath();
+      ctx.moveTo(0, -r * 0.88);
+      ctx.bezierCurveTo(r * 0.78, -r * 0.88, r * 1.06, -r * 0.34, r * 1.0, 0);
+      ctx.quadraticCurveTo(r * 0.96, r * 0.16, r * 0.48, r * 0.16);
+      ctx.lineTo(r * 0.48, r * 0.62);
+      ctx.quadraticCurveTo(r * 0.48, r * 0.9, 0, r * 0.9);
+      ctx.quadraticCurveTo(-r * 0.48, r * 0.9, -r * 0.48, r * 0.62);
+      ctx.lineTo(-r * 0.48, r * 0.16);
+      ctx.quadraticCurveTo(-r * 0.96, r * 0.16, -r * 1.0, 0);
+      ctx.bezierCurveTo(-r * 1.06, -r * 0.34, -r * 0.78, -r * 0.88, 0, -r * 0.88);
+      ctx.closePath();
+      break;
+    }
+    case 'shield': {
+      ctx.beginPath();
+      ctx.moveTo(0, -r * 0.98);
+      ctx.quadraticCurveTo(r * 0.9, -r * 0.88, r * 0.92, -r * 0.52);
+      ctx.bezierCurveTo(r * 0.94, r * 0.28, r * 0.48, r * 0.78, 0, r * 0.98);
+      ctx.bezierCurveTo(-r * 0.48, r * 0.78, -r * 0.94, r * 0.28, -r * 0.92, -r * 0.52);
+      ctx.quadraticCurveTo(-r * 0.9, -r * 0.88, 0, -r * 0.98);
+      ctx.closePath();
+      break;
+    }
+    case 'sparkle': {
+      const pts: Array<[number, number]> = [];
+      for (let i = 0; i < 8; i++) {
+        const angle = -Math.PI / 2 + (i * Math.PI) / 4;
+        const rad = i % 2 === 0 ? r * 1.1 : r * 0.52;
+        pts.push([Math.cos(angle) * rad, Math.sin(angle) * rad]);
+      }
+      drawRoundedPolygon(ctx, pts, r * 0.22);
       break;
     }
   }

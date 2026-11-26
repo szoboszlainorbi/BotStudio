@@ -90,7 +90,7 @@ export function App() {
               />
             </div>
             <span className="brand-name">BotStudio</span>
-            <span className="brand-tag">18 shapes · Canvas 2D</span>
+            <span className="brand-tag">{BOT_TYPES.length} shapes · Canvas 2D</span>
           </div>
 
           <nav className="header-tabs" role="tablist" aria-label="Workspace view">

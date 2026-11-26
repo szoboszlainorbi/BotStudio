@@ -16,7 +16,25 @@ export type BotType =
   | 'cloud'
   | 'pill'
   | 'pebble'
-  | 'puddle';
+  | 'puddle'
+  | 'fox'
+  | 'bear'
+  | 'bunny'
+  | 'octopus'
+  | 'diamond'
+  | 'heart'
+  | 'owl'
+  | 'frog'
+  | 'penguin'
+  | 'chick'
+  | 'slime'
+  | 'flame'
+  | 'leaf'
+  | 'moon'
+  | 'acorn'
+  | 'mushroom'
+  | 'shield'
+  | 'sparkle';
 
 export type BotState = 'default' | 'working' | 'sleeping' | 'happy';
 export type BotShading = 'fabric' | 'plastic' | 'crisp' | 'smooth' | 'flat';
@@ -76,6 +94,24 @@ export const BOT_TYPES: { id: BotType; label: string }[] = [
   { id: 'pill', label: 'Pill' },
   { id: 'pebble', label: 'Pebble' },
   { id: 'puddle', label: 'Puddle' },
+  { id: 'fox', label: 'Fox' },
+  { id: 'bear', label: 'Bear' },
+  { id: 'bunny', label: 'Bunny' },
+  { id: 'octopus', label: 'Octopus' },
+  { id: 'diamond', label: 'Diamond' },
+  { id: 'heart', label: 'Heart' },
+  { id: 'owl', label: 'Owl' },
+  { id: 'frog', label: 'Frog' },
+  { id: 'penguin', label: 'Penguin' },
+  { id: 'chick', label: 'Chick' },
+  { id: 'slime', label: 'Slime' },
+  { id: 'flame', label: 'Flame' },
+  { id: 'leaf', label: 'Leaf' },
+  { id: 'moon', label: 'Moon' },
+  { id: 'acorn', label: 'Acorn' },
+  { id: 'mushroom', label: 'Mushroom' },
+  { id: 'shield', label: 'Shield' },
+  { id: 'sparkle', label: 'Sparkle' },
 ];
 
 export const BOT_STATES: { id: BotState; label: string }[] = [
