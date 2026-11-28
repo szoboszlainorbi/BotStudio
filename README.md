@@ -1,7 +1,7 @@
 <div align="center">
 
 <h1>
-  <img src="assets/bot-icon.png" alt="BotStudio" width="44" align="absmiddle" />
+  <img src="https://raw.githubusercontent.com/szoboszlainorbi/BotStudio/main/assets/bot-icon.png" alt="BotStudio" width="76" align="absmiddle" />
   BotStudio
 </h1>
 
@@ -12,13 +12,13 @@ Living, expressive avatars that track your cursor, hop while they work, celebrat
 [![React](https://img.shields.io/badge/React-%3E%3D18.0.0-61dafb?logo=react&logoColor=white)](https://react.dev/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.8-3178c6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![Canvas 2D](https://img.shields.io/badge/Renderer-Canvas%202D-ff7a1a)](#)
-[![Version](https://img.shields.io/badge/version-1.3.0-8ba8ff)](#)
+[![Version](https://img.shields.io/badge/version-1.3.1-8ba8ff)](#)
 
 [Features](#-features) • [Quick Start](#-quick-start) • [API & Props](#-api--props) • [Shapes, States & Shading](#-shapes-states--shading) • [Interactive Studio](#-interactive-studio)
 
 <br />
 
-<img src="assets/showcase-overview.png" alt="BotStudio Showcase Overview" width="860" />
+<img src="https://raw.githubusercontent.com/szoboszlainorbi/BotStudio/main/assets/showcase-overview.png" alt="BotStudio Showcase Overview" width="860" />
 
 </div>
 
@@ -43,13 +43,13 @@ Living, expressive avatars that track your cursor, hop while they work, celebrat
 Tweak every visual parameter in real time, preview across sizes (`32px`–`200px`) and backgrounds (`dark`, `light`, `checker`), export PNGs, and copy ready-to-use **React JSX**, **Config JSON**, or **AI Prompt** snippets.
 
 <div align="center">
-  <img src="assets/studio-preview.png" alt="BotStudio Interactive Studio" width="860" />
+  <img src="https://raw.githubusercontent.com/szoboszlainorbi/BotStudio/main/assets/studio-preview.png" alt="BotStudio Interactive Studio" width="860" />
 </div>
 
 ### 37 Shapes Gallery
 
 <div align="center">
-  <img src="assets/shapes-gallery.png" alt="BotStudio 37 Shapes Gallery" width="860" />
+  <img src="https://raw.githubusercontent.com/szoboszlainorbi/BotStudio/main/assets/shapes-gallery.png" alt="BotStudio 37 Shapes Gallery" width="860" />
 </div>
 
 ---
