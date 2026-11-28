@@ -55,7 +55,13 @@ Tweak every visual parameter in real time, preview across sizes (`32px`–`200px
 
 ### Installation
 
-Install directly from GitHub (or your package registry if published):
+Install from **GitHub Packages** (requires `.npmrc` configured for `@szoboszlainorbi:registry=https://npm.pkg.github.com`):
+
+```bash
+npm install @szoboszlainorbi/bot-studio
+```
+
+Or install directly from the GitHub repository without registry auth:
 
 ```bash
 npm install github:szoboszlainorbi/BotStudio
@@ -66,7 +72,7 @@ npm install github:szoboszlainorbi/BotStudio
 ### Basic Usage
 
 ```tsx
-import { BotAvatar } from 'bot-studio';
+import { BotAvatar } from '@szoboszlainorbi/bot-studio';
 
 export function AgentBadge() {
   return (
@@ -85,7 +91,7 @@ export function AgentBadge() {
 
 ```tsx
 import { useRef } from 'react';
-import { BotAvatar, type BotAvatarHandle, type BotConfig } from 'bot-studio';
+import { BotAvatar, type BotAvatarHandle, type BotConfig } from '@szoboszlainorbi/bot-studio';
 
 const MY_BOT: Partial<BotConfig> = {
   type: 'peeker',
@@ -194,7 +200,7 @@ import {
   BOT_PRESETS,
   COLOR_SWATCHES,
   INK_SWATCHES,
-} from 'bot-studio';
+} from '@szoboszlainorbi/bot-studio';
 ```
 
 - `renderBotFrame(ctx, config, pixelSize, frameState)` — Low-level Canvas 2D draw function for non-React or custom rendering pipelines.
