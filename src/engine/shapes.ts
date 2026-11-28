@@ -1,4 +1,4 @@
-import type { BotType } from '../types/bot';
+import type { BotShading, BotType } from '../types/bot';
 
 /**
  * Draws a rounded polygon path centered at (0, 0) with radius `r`.
@@ -478,6 +478,18 @@ export function traceBotBody(
       drawRoundedPolygon(ctx, pts, r * 0.22);
       break;
     }
+    case 'peeker': {
+      // Sculpted dome/bell blob with flared shoulders and flat-rounded base
+      ctx.beginPath();
+      ctx.moveTo(0, -r * 0.94);
+      ctx.bezierCurveTo(r * 0.52, -r * 0.94, r * 0.72, -r * 0.36, r * 0.86, r * 0.12);
+      ctx.bezierCurveTo(r * 1.04, r * 0.48, r * 0.96, r * 0.84, r * 0.52, r * 0.84);
+      ctx.lineTo(-r * 0.52, r * 0.84);
+      ctx.bezierCurveTo(-r * 0.96, r * 0.84, -r * 1.04, r * 0.48, -r * 0.86, r * 0.12);
+      ctx.bezierCurveTo(-r * 0.72, -r * 0.36, -r * 0.52, -r * 0.94, 0, -r * 0.94);
+      ctx.closePath();
+      break;
+    }
   }
 }
 
@@ -535,4 +547,69 @@ export function drawBotAntennae(
     ctx.fill();
     ctx.restore();
   }
+}
+
+/**
+ * Foreground sculpted details (e.g., resting arms/paws for `peeker`).
+ */
+export function drawBotForegroundDetails(
+  ctx: CanvasRenderingContext2D,
+  type: BotType,
+  r: number,
+  shading: BotShading,
+  palette: { highlight: string; mid: string; deep: string }
+) {
+  if (type !== 'peeker') return;
+
+  ctx.save();
+  // Clip to body silhouette so paws stay cleanly integrated along the bottom edge
+  traceBotBody(ctx, 'peeker', r, 0);
+  ctx.clip();
+
+  for (const side of [-1, 1]) {
+    const px = side * r * 0.58;
+    const py = r * 0.68;
+    const rx = r * 0.28;
+    const ry = r * 0.22;
+    const rot = side * -0.28;
+
+    // Soft ambient-occlusion crease behind each paw
+    if (shading !== 'flat') {
+      ctx.save();
+      ctx.fillStyle = palette.deep;
+      ctx.globalAlpha = shading === 'clay' ? 0.52 : 0.36;
+      ctx.filter = `blur(${Math.max(1.2, r * 0.035).toFixed(1)}px)`;
+      ctx.beginPath();
+      ctx.ellipse(px - side * r * 0.03, py - r * 0.04, rx * 1.06, ry * 1.08, rot, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // Paw volume
+    ctx.save();
+    if (shading === 'flat') {
+      ctx.fillStyle = palette.mid;
+    } else if (shading === 'crisp') {
+      ctx.fillStyle = palette.highlight;
+    } else {
+      const grad = ctx.createRadialGradient(
+        px - side * r * 0.04,
+        py - r * 0.08,
+        r * 0.02,
+        px,
+        py,
+        rx * 1.15
+      );
+      grad.addColorStop(0, palette.highlight);
+      grad.addColorStop(0.65, palette.mid);
+      grad.addColorStop(1, palette.deep);
+      ctx.fillStyle = grad;
+    }
+    ctx.beginPath();
+    ctx.ellipse(px, py, rx, ry, rot, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  ctx.restore();
 }

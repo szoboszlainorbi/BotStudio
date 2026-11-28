@@ -1,6 +1,6 @@
 import type { BotConfig } from '../types/bot';
 import { computePalette } from './colorUtils';
-import { drawBotAntennae, traceBotBody } from './shapes';
+import { drawBotAntennae, drawBotForegroundDetails, traceBotBody } from './shapes';
 
 export interface RenderFrameState {
   time: number;
@@ -64,6 +64,67 @@ function fillShadedBody(
   if (config.shading === 'flat') {
     ctx.fillStyle = palette.mid;
     ctx.fill();
+    return;
+  }
+
+  if (config.shading === 'clay') {
+    // Soft sculpted 3D matte clay / vinyl shading:
+    // Broad overhead-front studio light with smooth subsurface-like falloff
+    const grad = ctx.createRadialGradient(
+      -r * 0.08,
+      -r * 0.42,
+      r * 0.1,
+      0,
+      r * 0.15,
+      r * 1.28
+    );
+    grad.addColorStop(0, palette.highlight);
+    grad.addColorStop(0.55, palette.mid);
+    grad.addColorStop(1, palette.deep);
+    ctx.fillStyle = grad;
+    ctx.fill();
+
+    ctx.save();
+    ctx.clip();
+
+    // Soft ambient occlusion vignette along bottom & lower sides
+    const aoGrad = ctx.createLinearGradient(0, -r * 0.2, 0, r * 1.05);
+    aoGrad.addColorStop(0, 'rgba(0,0,0,0)');
+    aoGrad.addColorStop(0.7, 'rgba(0,0,0,0)');
+    aoGrad.addColorStop(1, 'rgba(0,0,0,0.18)');
+    ctx.fillStyle = aoGrad;
+    ctx.fillRect(-r * 1.4, -r * 1.4, r * 2.8, r * 2.8);
+
+    // Subtle matte studio rim/bounce light
+    if (config.backLight > 0) {
+      ctx.strokeStyle = palette.rim;
+      ctx.lineWidth = r * 0.12;
+      ctx.globalAlpha = Math.min(0.45, (config.backLight / 100) * 0.28);
+      ctx.filter = `blur(${Math.max(1.5, r * 0.055).toFixed(1)}px)`;
+      ctx.stroke();
+      ctx.filter = 'none';
+    }
+
+    // Soft broad matte sheen on upper dome (not sharp glossy)
+    if (config.sheen > 4) {
+      ctx.globalAlpha = (config.sheen / 100) * 0.24;
+      const matteGlow = ctx.createRadialGradient(
+        -r * 0.14,
+        -r * 0.48,
+        0,
+        -r * 0.14,
+        -r * 0.48,
+        r * 0.55
+      );
+      matteGlow.addColorStop(0, 'rgba(255,255,255,0.85)');
+      matteGlow.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = matteGlow;
+      ctx.beginPath();
+      ctx.ellipse(-r * 0.14, -r * 0.48, r * 0.42, r * 0.26, -0.2, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    ctx.restore();
     return;
   }
 
@@ -186,12 +247,15 @@ function drawEyes(
   ctx: CanvasRenderingContext2D,
   config: BotConfig,
   r: number,
-  frame: RenderFrameState
+  frame: RenderFrameState,
+  palette: ReturnType<typeof computePalette>
 ) {
   const { time, pointerX, pointerY, pointerActive } = frame;
   const eyeCenterX = config.type === 'moon' ? -r * 0.34 : 0;
-  const eyeSpacing = config.type === 'moon' ? r * 0.18 : r * 0.28;
-  const baseEyeY = config.type === 'drop' ? r * 0.14 : -r * 0.03;
+  const eyeSpacing =
+    config.type === 'moon' ? r * 0.18 : config.type === 'peeker' ? r * 0.21 : r * 0.28;
+  const baseEyeY =
+    config.type === 'drop' ? r * 0.14 : config.type === 'peeker' ? -r * 0.16 : -r * 0.03;
 
   // Natural glancing when pointer isn't hovering
   const autoLookX =
@@ -240,17 +304,42 @@ function drawEyes(
       ctx.stroke();
     } else {
       // Expressive oval eyes
-      const ew = r * 0.095;
-      const eh = config.state === 'working' ? r * 0.145 : r * 0.135;
+      const ew = config.type === 'peeker' ? r * 0.105 : r * 0.095;
+      const eh =
+        config.state === 'working'
+          ? r * 0.145
+          : config.type === 'peeker'
+            ? r * 0.16
+            : r * 0.135;
+
+      // Subtle recessed eye socket ambient occlusion for clay shading
+      if (config.shading === 'clay') {
+        ctx.save();
+        ctx.fillStyle = palette.deep;
+        ctx.globalAlpha = 0.55;
+        ctx.filter = `blur(${Math.max(1, r * 0.025).toFixed(1)}px)`;
+        ctx.beginPath();
+        ctx.ellipse(ex, ey + r * 0.012, ew * 1.18, eh * 1.14, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
       ctx.beginPath();
       ctx.ellipse(ex, ey, ew, eh, 0, 0, Math.PI * 2);
       ctx.fill();
 
-      // Tiny lively eye catchlight for plastic/smooth
+      // Tiny lively eye catchlight for plastic/smooth/clay
       if (config.shading === 'plastic' || config.shading === 'smooth') {
         ctx.fillStyle = 'rgba(255,255,255,0.75)';
         ctx.beginPath();
         ctx.arc(ex - ew * 0.28, ey - eh * 0.32, Math.max(1, ew * 0.28), 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = config.ink;
+      } else if (config.shading === 'clay') {
+        // Soft satin 3D bead highlight on inset clay eye
+        ctx.fillStyle = 'rgba(255,255,255,0.28)';
+        ctx.beginPath();
+        ctx.ellipse(ex - ew * 0.22, ey - eh * 0.28, ew * 0.3, eh * 0.24, -0.35, 0, Math.PI * 2);
         ctx.fill();
         ctx.fillStyle = config.ink;
       }
@@ -360,8 +449,11 @@ export function renderBotFrame(
   traceBotBody(ctx, config.type, r, t);
   fillShadedBody(ctx, config, r, palette, t);
 
-  // 6. Living face (eyes)
-  drawEyes(ctx, config, r, frame);
+  // 6. Foreground body details (e.g. peeker resting paws)
+  drawBotForegroundDetails(ctx, config.type, r, config.shading, palette);
+
+  // 7. Living face (eyes)
+  drawEyes(ctx, config, r, frame, palette);
 
   ctx.restore();
 }

@@ -34,10 +34,11 @@ export type BotType =
   | 'acorn'
   | 'mushroom'
   | 'shield'
-  | 'sparkle';
+  | 'sparkle'
+  | 'peeker';
 
 export type BotState = 'default' | 'working' | 'sleeping' | 'happy';
-export type BotShading = 'fabric' | 'plastic' | 'crisp' | 'smooth' | 'flat';
+export type BotShading = 'fabric' | 'plastic' | 'clay' | 'crisp' | 'smooth' | 'flat';
 
 export interface BotConfig {
   type: BotType;
@@ -112,6 +113,7 @@ export const BOT_TYPES: { id: BotType; label: string }[] = [
   { id: 'mushroom', label: 'Mushroom' },
   { id: 'shield', label: 'Shield' },
   { id: 'sparkle', label: 'Sparkle' },
+  { id: 'peeker', label: 'Peeker' },
 ];
 
 export const BOT_STATES: { id: BotState; label: string }[] = [
@@ -124,6 +126,7 @@ export const BOT_STATES: { id: BotState; label: string }[] = [
 export const BOT_SHADINGS: { id: BotShading; label: string }[] = [
   { id: 'fabric', label: 'Fabric' },
   { id: 'plastic', label: 'Plastic' },
+  { id: 'clay', label: 'Clay' },
   { id: 'crisp', label: 'Crisp' },
   { id: 'smooth', label: 'Smooth' },
   { id: 'flat', label: 'Flat' },
@@ -135,6 +138,7 @@ export const COLOR_SWATCHES = [
   { name: 'Hot Pink', hex: '#f43f8e' },
   { name: 'Periwinkle', hex: '#8ba8ff' },
   { name: 'Sunburst', hex: '#fbbf24' },
+  { name: 'Tangerine', hex: '#ff7a1a' },
   { name: 'Violet', hex: '#a78bfa' },
   { name: 'Coral', hex: '#fb7185' },
   { name: 'Cloud White', hex: '#e5e7eb' },
@@ -223,6 +227,22 @@ export const BOT_PRESETS: BotPreset[] = [
       ink: '#1f1b2e',
       furLength: 110,
       edgeFuzz: 100,
+    },
+  },
+  {
+    name: 'Clay Peeker',
+    config: {
+      type: 'peeker',
+      state: 'default',
+      shading: 'clay',
+      color: '#ff7a1a',
+      ink: '#18181b',
+      brightness: 108,
+      saturation: 112,
+      shadow: 100,
+      backLight: 70,
+      sheen: 25,
+      depth: 75,
     },
   },
 ];

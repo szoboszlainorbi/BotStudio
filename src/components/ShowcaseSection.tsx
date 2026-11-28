@@ -1,6 +1,13 @@
 import { useEffect, useState } from 'react';
 import { BotAvatar } from './BotAvatar';
-import { DEFAULT_BOT_CONFIG, type BotConfig } from '../types/bot';
+import {
+  BOT_SHADINGS,
+  BOT_TYPES,
+  COLOR_SWATCHES,
+  DEFAULT_BOT_CONFIG,
+  type BotConfig,
+  type BotShading,
+} from '../types/bot';
 
 interface ShowcaseSectionProps {
   onLoadInStudio: (config: Partial<BotConfig>) => void;
@@ -31,6 +38,7 @@ const STREAM_TEXT =
 export function ShowcaseSection({ onLoadInStudio }: ShowcaseSectionProps) {
   const [thinking, setThinking] = useState(true);
   const [charCount, setCharCount] = useState(0);
+  const [galleryShading, setGalleryShading] = useState<BotShading>('fabric');
 
   useEffect(() => {
     let timer: number;
@@ -173,6 +181,60 @@ export function ShowcaseSection({ onLoadInStudio }: ShowcaseSectionProps) {
           </div>
         </section>
       </div>
+
+      {/* All Shapes Gallery Card */}
+      <section className="showcase-card" aria-label="All bot shapes">
+        <div className="all-shapes-header">
+          <div className="all-shapes-title-group">
+            <h3 className="showcase-card-title" style={{ margin: 0 }}>
+              All Shapes
+            </h3>
+            <span className="control-badge">{BOT_TYPES.length} shapes</span>
+          </div>
+
+          <div className="pill-grid" role="radiogroup" aria-label="Gallery shading">
+            {BOT_SHADINGS.map((item) => {
+              const active = galleryShading === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  role="radio"
+                  aria-checked={active}
+                  className={`pg-pill ${active ? 'is-active' : ''}`}
+                  onClick={() => setGalleryShading(item.id)}
+                >
+                  {item.label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        <div className="all-shapes-grid">
+          {BOT_TYPES.map((item, idx) => {
+            const color = COLOR_SWATCHES[idx % COLOR_SWATCHES.length].hex;
+            const cfg: BotConfig = {
+              ...DEFAULT_BOT_CONFIG,
+              type: item.id,
+              color,
+              shading: galleryShading,
+            };
+            return (
+              <button
+                key={item.id}
+                type="button"
+                className="hero-bot-tile"
+                onClick={() => onLoadInStudio({ type: item.id, color, shading: galleryShading })}
+                title={`Open ${item.label} in Studio`}
+              >
+                <BotAvatar config={cfg} size={96} interactive={false} />
+                <span className="hero-bot-label">{item.label}</span>
+              </button>
+            );
+          })}
+        </div>
+      </section>
     </div>
   );
 }
