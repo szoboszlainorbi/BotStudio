@@ -204,7 +204,11 @@ export function App() {
                       paused={paused}
                       interactive
                     />
-                    <p className="stage-hint">Move cursor to look · Click to bounce</p>
+                    <p className="stage-hint">
+                      {config.state === 'static'
+                        ? 'Static mode · No animation or cursor tracking'
+                        : 'Move cursor to look · Click to bounce'}
+                    </p>
                   </div>
 
                   {/* Bottom Stage Bar */}

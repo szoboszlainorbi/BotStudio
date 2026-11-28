@@ -37,7 +37,7 @@ export type BotType =
   | 'sparkle'
   | 'peeker';
 
-export type BotState = 'default' | 'working' | 'sleeping' | 'happy';
+export type BotState = 'default' | 'working' | 'sleeping' | 'happy' | 'static';
 export type BotShading = 'fabric' | 'plastic' | 'clay' | 'crisp' | 'smooth' | 'flat';
 
 export interface BotConfig {
@@ -121,6 +121,7 @@ export const BOT_STATES: { id: BotState; label: string }[] = [
   { id: 'working', label: 'Working' },
   { id: 'sleeping', label: 'Sleeping' },
   { id: 'happy', label: 'Happy' },
+  { id: 'static', label: 'Static' },
 ];
 
 export const BOT_SHADINGS: { id: BotShading; label: string }[] = [

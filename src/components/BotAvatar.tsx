@@ -99,6 +99,8 @@ export const BotAvatar = forwardRef<BotAvatarHandle, BotAvatarProps>(
     });
 
     const displaySize = resolvedConfig.size;
+    const isStatic = resolvedConfig.state === 'static';
+    const effectiveInteractive = interactive && !isStatic;
 
     useImperativeHandle(ref, () => ({
       exportPng: () => {
@@ -116,10 +118,23 @@ export const BotAvatar = forwardRef<BotAvatarHandle, BotAvatarProps>(
 
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const pixelSize = Math.round(displaySize * dpr);
-      canvas.width = pixelSize;
-      canvas.height = pixelSize;
+      if (canvas.width !== pixelSize || canvas.height !== pixelSize) {
+        canvas.width = pixelSize;
+        canvas.height = pixelSize;
+      }
 
       const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      // Static or paused: render a single frame with zero requestAnimationFrame overhead
+      if (isStatic || paused || reducedMotion) {
+        if (isStatic) {
+          animStateRef.current.pointerActive = false;
+          animStateRef.current.bounceImpulse = 0;
+        }
+        renderBotFrame(ctx, pixelSize, pixelSize, resolvedConfig, animStateRef.current);
+        return;
+      }
+
       let rafId = 0;
       let lastTs = performance.now();
 
@@ -130,7 +145,7 @@ export const BotAvatar = forwardRef<BotAvatarHandle, BotAvatarProps>(
         const st = animStateRef.current;
         const cfg = configRef.current;
 
-        if (!pausedRef.current && !reducedMotion) {
+        if (!pausedRef.current) {
           st.time += rawDt * cfg.speed;
         }
         if (st.bounceImpulse > 0) {
@@ -143,10 +158,10 @@ export const BotAvatar = forwardRef<BotAvatarHandle, BotAvatarProps>(
 
       rafId = requestAnimationFrame(tick);
       return () => cancelAnimationFrame(rafId);
-    }, [displaySize]);
+    }, [displaySize, isStatic, paused, resolvedConfig]);
 
     useEffect(() => {
-      if (!interactive) {
+      if (!effectiveInteractive) {
         animStateRef.current.pointerActive = false;
         return;
       }
@@ -178,10 +193,10 @@ export const BotAvatar = forwardRef<BotAvatarHandle, BotAvatarProps>(
         document.removeEventListener('mouseleave', handleWindowLeave);
         window.removeEventListener('blur', handleWindowLeave);
       };
-    }, [interactive]);
+    }, [effectiveInteractive]);
 
     const handleClick = () => {
-      if (!interactive) return;
+      if (!effectiveInteractive) return;
       animStateRef.current.bounceImpulse = 1;
     };
 
@@ -192,12 +207,12 @@ export const BotAvatar = forwardRef<BotAvatarHandle, BotAvatarProps>(
         aria-label={
           ariaLabel ?? `${resolvedConfig.type} bot avatar in ${resolvedConfig.state} state`
         }
-        className={`bot-avatar-canvas ${interactive ? 'is-interactive' : ''} ${className}`}
+        className={`bot-avatar-canvas ${effectiveInteractive ? 'is-interactive' : ''} ${className}`}
         style={{
           width: displaySize,
           height: displaySize,
           display: 'block',
-          cursor: interactive ? 'pointer' : undefined,
+          cursor: effectiveInteractive ? 'pointer' : undefined,
         }}
         onClick={handleClick}
       />

@@ -257,22 +257,26 @@ function drawEyes(
   const baseEyeY =
     config.type === 'drop' ? r * 0.14 : config.type === 'peeker' ? -r * 0.16 : -r * 0.03;
 
-  // Natural glancing when pointer isn't hovering
-  const autoLookX =
-    config.state === 'working'
+  const isStatic = config.state === 'static';
+
+  // Natural glancing when pointer isn't hovering (disabled in static state)
+  const autoLookX = isStatic
+    ? 0
+    : config.state === 'working'
       ? Math.sin(time * 3.4) * 0.38
       : Math.sin(time * 0.9) * 0.45 * Math.max(0, Math.sin(time * 0.37));
-  const autoLookY =
-    config.state === 'working'
+  const autoLookY = isStatic
+    ? 0
+    : config.state === 'working'
       ? -0.15 + Math.cos(time * 6.8) * 0.12
       : Math.cos(time * 0.7) * 0.18;
 
-  const lookX = (pointerActive ? pointerX : autoLookX) * r * 0.085;
-  const lookY = (pointerActive ? pointerY : autoLookY) * r * 0.065;
+  const lookX = isStatic ? 0 : (pointerActive ? pointerX : autoLookX) * r * 0.085;
+  const lookY = isStatic ? 0 : (pointerActive ? pointerY : autoLookY) * r * 0.065;
 
-  // Periodic blinking every ~3.8s
+  // Periodic blinking every ~3.8s (disabled in static state)
   const blinkCycle = (time * 0.85) % 3.8;
-  const isBlinking = blinkCycle > 3.64;
+  const isBlinking = !isStatic && blinkCycle > 3.64;
 
   ctx.save();
   ctx.fillStyle = config.ink;
@@ -387,7 +391,9 @@ export function renderBotFrame(
   let scaleX = 1;
   let scaleY = 1;
 
-  if (config.state === 'working') {
+  if (config.state === 'static') {
+    // Static: completely still, no breathing, hopping, or tilt
+  } else if (config.state === 'working') {
     const wave = Math.abs(Math.sin(t * 4.8));
     hop = wave * 0.24;
     tilt = Math.sin(t * 4.8) * 0.08;
@@ -415,8 +421,8 @@ export function renderBotFrame(
     scaleY = 1 - breath * 0.02 + microHop * 0.08;
   }
 
-  // Add interactive click bounce impulse
-  if (frame.bounceImpulse > 0.01) {
+  // Add interactive click bounce impulse (disabled in static state)
+  if (config.state !== 'static' && frame.bounceImpulse > 0.01) {
     hop += Math.sin(frame.bounceImpulse * Math.PI) * 0.32;
     scaleX -= frame.bounceImpulse * 0.1;
     scaleY += frame.bounceImpulse * 0.12;

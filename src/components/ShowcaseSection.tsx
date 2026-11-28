@@ -219,6 +219,7 @@ export function ShowcaseSection({ onLoadInStudio }: ShowcaseSectionProps) {
               type: item.id,
               color,
               shading: galleryShading,
+              state: 'static',
             };
             return (
               <button
