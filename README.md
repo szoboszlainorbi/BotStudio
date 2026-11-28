@@ -1,6 +1,9 @@
 <div align="center">
 
-# 🤖 BotStudio
+<h1>
+  <img src="assets/bot-icon.png" alt="BotStudio" width="44" align="absmiddle" />
+  BotStudio
+</h1>
 
 **Animated 2D-canvas AI agent avatars for React — 37 shapes, 5 states, and 6 shading styles.**
 
